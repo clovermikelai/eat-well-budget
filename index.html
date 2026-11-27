@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.3.5">
+  <meta name="app-version" content="1.3.6">
   <title>刷餐小幫手 - Meal Budget Helper</title>
+  
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   
   <!-- Adaptive Status Bar for Dynamic Island & Notch -->
   <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
@@ -454,6 +458,63 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+
+    /* Source Status Bar & Pill */
+    .source-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      margin-bottom: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 11px;
+      border-radius: 20px;
+      background: var(--card-sub);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.online {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .status-pill.warning {
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .status-pill.error {
+      background: rgba(239, 68, 68, 0.12);
+      color: #dc2626;
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .status-pill.online {
+        background: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+      }
+      .status-pill.warning {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fbbf24;
+      }
+      .status-pill.error {
+        background: rgba(239, 68, 68, 0.18);
+        color: #f87171;
+      }
     }
 
     .user-name-tag {
@@ -1082,6 +1143,9 @@
       </div>
       <div class="hero-amount tabular positive" id="valRemaining">0</div>
       <div class="discount-calc-line" id="valDiscountLine">--</div>
+      <div class="source-status-bar" id="sourceStatusBar">
+        <span class="status-pill warning" id="sourceStatusPill">📡 正在檢查來源...</span>
+      </div>
 
       <div class="sub-cards-row">
         <div class="sub-card">
@@ -1124,6 +1188,10 @@
           <input type="text" id="cfgEmployeeSn" class="tabular" inputmode="numeric" placeholder="例如：1234567">
         </div>
         <div class="form-group">
+          <label for="cfgEmployeeName" id="lblEmpName">員工姓名（選填）</label>
+          <input type="text" id="cfgEmployeeName" placeholder="刷餐自動抓取或手動填寫">
+        </div>
+        <div class="form-group">
           <label for="cfgBudget" id="lblDailyBudget">每日預算</label>
           <input type="number" id="cfgBudget" class="tabular" step="1" min="0">
         </div>
@@ -1138,7 +1206,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.3.5</span>
+            <span class="version-tag tabular" id="curVerTag">v1.3.6</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1201,7 +1269,7 @@
 
   <script>
     // App Version
-    const APP_VERSION = "1.3.5";
+    const APP_VERSION = "1.3.6";
 
     // i18n Dictionary
     const i18n = {
@@ -1216,6 +1284,8 @@
         settingsSummary: "設定（工號/預算/折扣）",
         empSn: "工號",
         empSnPlaceholder: "例如：1234567",
+        lblEmpName: "員工姓名（選填）",
+        empNamePlaceholder: "刷餐自動抓取或手動填寫",
         dailyBudget: "每日預算",
         discount: "折扣",
         save: "儲存設定",
@@ -1233,6 +1303,14 @@
         bannerNotice: "💡 尚未設定工號，請先設定您的員工工號",
         bannerAction: "前往設定",
         needWorkerIdPrompt: "請先點擊右上角 ⚙️ 設定工號以查詢用餐紀錄",
+        checkingSource: "📡 正在連線來源...",
+        sourceOnline: (n) => `🟢 來源已同步 · ${n} 筆紀錄`,
+        sourceZeroRecords: "⚠️ 來源回傳 0 筆（若已刷餐可能尚未同步）",
+        sourceError: "🔴 來源連線異常中斷",
+        zeroTodayNotice: "(若您今日已刷餐，表示美光雲端 POS 尚未同步)",
+        zeroPastNotice: "該日查無紀錄 (若該日有刷餐表示來源未連線)",
+        zeroRecordsTitle: "查無用餐紀錄 (0 筆)",
+        zeroRecordsDetail: "若您今日尚未用餐，這是正常狀態；若您確定已刷餐，表示美光食堂雲端系統（dudoo）目前處於離線或尚未同步狀態，請稍候再點擊右上角 🔄 重新整理。",
         shareTitle: "分享刷餐小幫手",
         copyLink: "複製網址",
         copied: "已複製網址到剪貼簿！",
@@ -1259,6 +1337,8 @@
         settingsSummary: "Settings (ID/budget/discount)",
         empSn: "Worker ID",
         empSnPlaceholder: "e.g. 1234567",
+        lblEmpName: "Employee Name (optional)",
+        empNamePlaceholder: "Auto-detected or enter manually",
         dailyBudget: "Daily budget",
         discount: "Discount",
         save: "Save",
@@ -1276,6 +1356,14 @@
         bannerNotice: "💡 Worker ID not set. Please set your ID first",
         bannerAction: "Set ID",
         needWorkerIdPrompt: "Please tap ⚙️ Settings above to set your Worker ID",
+        checkingSource: "📡 Checking source...",
+        sourceOnline: (n) => `🟢 Synced · ${n} record(s)`,
+        sourceZeroRecords: "⚠️ Source returned 0 (May not be synced yet)",
+        sourceError: "🔴 Source connection offline",
+        zeroTodayNotice: "(If already dined, cloud POS is not synced yet)",
+        zeroPastNotice: "No records found (Source may be offline)",
+        zeroRecordsTitle: "No Dining Records (0 items)",
+        zeroRecordsDetail: "If you have not dined yet today, full budget remains. If you have already dined, the cloud POS system is currently offline or unsynced.",
         shareTitle: "Share Meal Budget Helper",
         copyLink: "Copy Link",
         copied: "URL copied to clipboard!",
@@ -1343,6 +1431,8 @@
       }
 
       document.getElementById('cfgEmployeeSn').value = settings.employee_sn;
+      const nameField = document.getElementById('cfgEmployeeName');
+      if (nameField) nameField.value = settings.employee_name || "";
       document.getElementById('cfgBudget').value = settings.budget;
       document.getElementById('cfgDiscount').value = settings.discount;
 
@@ -1355,7 +1445,7 @@
       const nameEl = document.getElementById('valUserName');
       if (!nameEl) return;
       if (settings.employee_name) {
-        nameEl.textContent = settings.employee_name;
+        nameEl.textContent = `👤 ${settings.employee_name}`;
         nameEl.style.display = 'inline-flex';
       } else {
         nameEl.style.display = 'none';
@@ -1373,6 +1463,8 @@
 
     function saveSettings() {
       const sn = document.getElementById('cfgEmployeeSn').value.trim();
+      const nameInput = document.getElementById('cfgEmployeeName');
+      const manualName = nameInput ? nameInput.value.trim() : "";
       const bg = Number(document.getElementById('cfgBudget').value);
       const dc = Number(document.getElementById('cfgDiscount').value);
 
@@ -1381,8 +1473,10 @@
         return;
       }
 
-      if (settings.employee_sn !== sn) {
-        settings.employee_name = ""; // Reset name when worker ID changes
+      if (settings.employee_sn !== sn && !manualName) {
+        settings.employee_name = ""; // Reset auto-detected name when worker ID changes unless manually kept
+      } else if (manualName) {
+        settings.employee_name = manualName;
       }
       settings.employee_sn = sn;
       settings.budget = isNaN(bg) ? 300 : bg;
@@ -1416,6 +1510,10 @@
       document.getElementById('titleSettings').textContent = t.settingsSummary;
       document.getElementById('lblEmpSn').textContent = t.empSn;
       document.getElementById('cfgEmployeeSn').placeholder = t.empSnPlaceholder;
+      const lblEmpName = document.getElementById('lblEmpName');
+      const cfgEmpName = document.getElementById('cfgEmployeeName');
+      if (lblEmpName) lblEmpName.textContent = t.lblEmpName;
+      if (cfgEmpName) cfgEmpName.placeholder = t.empNamePlaceholder;
       document.getElementById('lblDailyBudget').textContent = t.dailyBudget;
       document.getElementById('lblDiscount').textContent = t.discount;
       document.getElementById('btnSaveSettings').textContent = t.save;
@@ -1477,6 +1575,12 @@
       }
 
       refreshBtn.classList.add('spinning');
+      const statusPill = document.getElementById('sourceStatusPill');
+      if (statusPill) {
+        statusPill.className = 'status-pill';
+        statusPill.textContent = t.checkingSource;
+      }
+
       container.innerHTML = `
         <div class="state-box">
           <div class="spinner"></div>
@@ -1542,14 +1646,14 @@
             <div>${t.loadFailed}${err.message || err}</div>
           </div>
         `;
-        renderStats(null, false);
+        renderStats(null, false, 0);
         countEl.textContent = t.itemsCount(0);
       } finally {
         setTimeout(() => { refreshBtn.classList.remove('spinning'); }, 300);
       }
     }
 
-    function renderStats(totalSpent, isSuccess = true) {
+    function renderStats(totalSpent, isSuccess = true, count = 0) {
       const t = i18n[currentLang];
       const budget = settings.budget;
       const valRemaining = document.getElementById('valRemaining');
@@ -1557,6 +1661,7 @@
       const valBudget = document.getElementById('valBudget');
       const valDiscountLine = document.getElementById('valDiscountLine');
       const bar = document.getElementById('progressBar');
+      const statusPill = document.getElementById('sourceStatusPill');
 
       if (!isSuccess || totalSpent === null) {
         // Disconnected or fetch failed: Clear values and clearly warn user
@@ -1567,7 +1672,22 @@
         valDiscountLine.innerHTML = `<span style="color:var(--red);">${t.dataErrorNotice}</span>`;
         bar.style.width = '0%';
         bar.classList.remove('exceeded');
+        if (statusPill) {
+          statusPill.className = 'status-pill error';
+          statusPill.textContent = t.sourceError;
+        }
         return;
+      }
+
+      // Update source status pill
+      if (statusPill) {
+        if (count > 0) {
+          statusPill.className = 'status-pill online';
+          statusPill.textContent = t.sourceOnline(count);
+        } else {
+          statusPill.className = 'status-pill warning';
+          statusPill.textContent = t.sourceZeroRecords;
+        }
       }
 
       const remain = budget - totalSpent;
@@ -1593,7 +1713,16 @@
         let S = Math.ceil(remain / d) + 2;
         while (S > 0 && charge(S) > remain) S--;
 
-        valDiscountLine.innerHTML = t.beforeDiscount(S, divShow);
+        const isBudgetToday = (selectedDate === getBudgetTodayDateString());
+        if (totalSpent === 0) {
+          if (isBudgetToday) {
+            valDiscountLine.innerHTML = t.beforeDiscount(S, divShow) + `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${t.zeroTodayNotice}</div>`;
+          } else {
+            valDiscountLine.innerHTML = `<span style="color:var(--text-muted);">${t.zeroPastNotice}</span>`;
+          }
+        } else {
+          valDiscountLine.innerHTML = t.beforeDiscount(S, divShow);
+        }
       }
 
       // Progress bar
@@ -1619,6 +1748,8 @@
           settings.employee_name = foundName;
           try {
             localStorage.setItem('eatwell_settings', JSON.stringify(settings));
+            const cfgName = document.getElementById('cfgEmployeeName');
+            if (cfgName) cfgName.value = foundName;
           } catch (e) {}
           updateUserNameDisplay();
         }
@@ -1636,13 +1767,18 @@
         totalSpent += (Number(r.amount) || 0);
       });
 
-      renderStats(totalSpent);
+      renderStats(totalSpent, true, records.length);
       countEl.textContent = t.itemsCount(records.length);
 
       if (records.length === 0) {
         container.innerHTML = `
-          <div class="state-box">
-            <div>${t.noRecords}</div>
+          <div class="state-box" style="padding: 24px 16px;">
+            <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: var(--text);">
+              ${t.zeroRecordsTitle}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; max-width: 320px; margin: 0 auto;">
+              ${t.zeroRecordsDetail}
+            </div>
           </div>
         `;
         return;
@@ -1748,12 +1884,20 @@
         
         if (match && match[1]) {
           const remoteVer = match[1].trim();
+          window._latestRemoteVer = remoteVer;
+
           if (remoteVer !== APP_VERSION) {
-            document.getElementById('updateBanner').style.display = 'flex';
-            if (manual) {
-              closeModal('settingsModal');
-            }
+            const banner = document.getElementById('updateBanner');
+            const txt = document.getElementById('txtUpdateAvailable');
+            if (txt) txt.textContent = `${t.updateAvailable} (v${remoteVer})`;
+            if (banner) banner.style.display = 'flex';
+            if (manual) closeModal('settingsModal');
             return;
+          } else {
+            // Already on latest version, save expected version to localStorage
+            try {
+              localStorage.setItem('eatwell_expected_version', APP_VERSION);
+            } catch (e) {}
           }
         }
 
@@ -1770,21 +1914,60 @@
       return window.location.origin + window.location.pathname;
     }
 
-    // Force Standalone WebKit Cache Busting
-    function applyAppUpdate() {
+    // Force Standalone WebKit Cache Busting & Purge
+    async function applyAppUpdate() {
       const t = i18n[currentLang];
       showToast(t.reloadingLatest);
+
+      // 1. Wipe Web Cache Storage API
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch (e) {}
+      }
+
+      // 2. Unregister any service workers
+      if ('serviceWorker' in navigator) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        } catch (e) {}
+      }
+
+      // 3. Mark expected version in localStorage so if iOS cold starts stale cache, it auto-heals
+      const targetVer = window._latestRemoteVer || "1.3.6";
+      try {
+        localStorage.setItem('eatwell_expected_version', targetVer);
+      } catch (e) {}
+
+      // 4. Force HTTP cache reload for base document URL
+      try {
+        await fetch(window.location.origin + window.location.pathname, {
+          cache: 'reload',
+          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+        });
+      } catch (e) {}
+
+      // 5. Hard navigate with cache busting query param
       setTimeout(() => {
-        const url = new URL(window.location.origin + window.location.pathname);
-        url.searchParams.set('_v', Date.now());
-        window.location.replace(url.toString());
+        window.location.href = window.location.origin + window.location.pathname + '?_t=' + Date.now();
       }, 350);
     }
 
     // Event Listeners
     document.addEventListener('DOMContentLoaded', () => {
+      // Auto-heal iOS standalone app if cold booted from stale WebKit disk cache
+      try {
+        const expectedVer = localStorage.getItem('eatwell_expected_version');
+        if (expectedVer && APP_VERSION !== expectedVer) {
+          applyAppUpdate();
+          return;
+        }
+      } catch (e) {}
+
       // Silently clean cache-busting or other query params from address bar without reloading
-      if (window.location.search) {
+      if (window.location.search && window.location.search.includes('sn=')) {
         try {
           window.history.replaceState({}, document.title, window.location.pathname);
         } catch (e) {}
