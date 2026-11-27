@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.3.4">
+  <meta name="app-version" content="1.3.5">
   <title>刷餐小幫手 - Meal Budget Helper</title>
   
   <!-- Adaptive Status Bar for Dynamic Island & Notch -->
@@ -450,6 +450,22 @@
       color: var(--text-muted);
       font-weight: 500;
       padding-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .user-name-tag {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(31, 122, 224, 0.12);
+      color: var(--primary);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
     .hero-amount {
@@ -1060,7 +1076,10 @@
         </svg>
       </button>
 
-      <div class="hero-label" id="lblRemaining">剩餘預算</div>
+      <div class="hero-label">
+        <span id="lblRemaining">剩餘預算</span>
+        <span class="user-name-tag" id="valUserName" style="display: none;"></span>
+      </div>
       <div class="hero-amount tabular positive" id="valRemaining">0</div>
       <div class="discount-calc-line" id="valDiscountLine">--</div>
 
@@ -1119,7 +1138,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.3.4</span>
+            <span class="version-tag tabular" id="curVerTag">v1.3.5</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1182,7 +1201,7 @@
 
   <script>
     // App Version
-    const APP_VERSION = "1.3.4";
+    const APP_VERSION = "1.3.5";
 
     // i18n Dictionary
     const i18n = {
@@ -1277,6 +1296,7 @@
     // State - Worker ID defaults to BLANK
     const defaultSettings = {
       employee_sn: "",
+      employee_name: "",
       budget: 300,
       discount: 0.85
     };
@@ -1311,6 +1331,7 @@
         if (stored) {
           const parsed = JSON.parse(stored);
           settings.employee_sn = parsed.employee_sn !== undefined ? String(parsed.employee_sn).trim() : "";
+          settings.employee_name = parsed.employee_name !== undefined ? String(parsed.employee_name).trim() : "";
           settings.budget = Number(parsed.budget) || defaultSettings.budget;
           settings.discount = Number(parsed.discount) || defaultSettings.discount;
           if (settings.employee_sn) {
@@ -1326,7 +1347,19 @@
       document.getElementById('cfgDiscount').value = settings.discount;
 
       checkWorkerIdPrompt(isConfigured);
+      updateUserNameDisplay();
       return isConfigured;
+    }
+
+    function updateUserNameDisplay() {
+      const nameEl = document.getElementById('valUserName');
+      if (!nameEl) return;
+      if (settings.employee_name) {
+        nameEl.textContent = settings.employee_name;
+        nameEl.style.display = 'inline-flex';
+      } else {
+        nameEl.style.display = 'none';
+      }
     }
 
     function checkWorkerIdPrompt(isConfigured) {
@@ -1348,11 +1381,15 @@
         return;
       }
 
+      if (settings.employee_sn !== sn) {
+        settings.employee_name = ""; // Reset name when worker ID changes
+      }
       settings.employee_sn = sn;
       settings.budget = isNaN(bg) ? 300 : bg;
       settings.discount = (isNaN(dc) || dc <= 0) ? 0.85 : dc;
 
       localStorage.setItem('eatwell_settings', JSON.stringify(settings));
+      updateUserNameDisplay();
 
       const feedback = document.getElementById('saveFeedback');
       feedback.textContent = i18n[currentLang].saved;
@@ -1573,6 +1610,19 @@
       const t = i18n[currentLang];
       const container = document.getElementById('recordsContainer');
       const countEl = document.getElementById('recordsCount');
+
+      // Detect employee full name from records if available and save
+      const recordWithName = records.find(r => r && (r.full_name || r.name));
+      if (recordWithName) {
+        const foundName = (recordWithName.full_name || recordWithName.name || '').trim();
+        if (foundName && foundName !== settings.employee_name) {
+          settings.employee_name = foundName;
+          try {
+            localStorage.setItem('eatwell_settings', JSON.stringify(settings));
+          } catch (e) {}
+          updateUserNameDisplay();
+        }
+      }
 
       // Sort by meal_time ascending
       records.sort((a, b) => {
