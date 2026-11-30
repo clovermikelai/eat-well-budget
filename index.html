@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.3.6">
+  <meta name="app-version" content="1.4.0">
   <title>刷餐小幫手 - Meal Budget Helper</title>
   
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -682,6 +682,181 @@
       margin-left: 10px;
     }
 
+
+    /* Mode Segmented Bar */
+    .mode-segmented-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card-sub);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .mode-segment-btn {
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mode-segment-btn.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .mode-segment-btn.active {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    /* Quick Actions Card */
+    .quick-actions-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+
+    .quick-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .btn-text-action {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-text-action:active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .quick-buttons-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .quick-buttons-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btn-quick-amount {
+      flex: 1;
+      min-width: 54px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.15s, border-color 0.15s;
+    }
+
+    .btn-quick-amount:active {
+      transform: scale(0.92);
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .manual-record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-sub);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+    }
+
+    .manual-record-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .manual-record-time {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .manual-record-note {
+      font-weight: 600;
+    }
+
+    .manual-record-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .manual-record-amount {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--red);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-delete-manual {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .btn-delete-manual:active {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
     /* States */
     .state-box {
       text-align: center;
@@ -1129,6 +1304,12 @@
       <button type="button" class="btn-nav-day" id="btnNextDay" aria-label="Next day">›</button>
     </div>
 
+    <!-- Dual-Mode Segmented Control (Manual / Cloud) -->
+    <div class="mode-segmented-bar">
+      <button type="button" class="mode-segment-btn active" id="btnModeManual">✍️ 手動記帳</button>
+      <button type="button" class="mode-segment-btn" id="btnModeCloud">☁️ 雲端查詢</button>
+    </div>
+
     <!-- Main Remaining Budget Card -->
     <div class="card hero-card">
       <button type="button" class="hero-card-refresh" id="btnRefresh" aria-label="Refresh" title="重新整理與檢查更新">
@@ -1163,14 +1344,41 @@
       </div>
     </div>
 
-    <!-- Records List -->
-    <div class="card">
-      <div class="records-header">
-        <div class="records-title" id="lblRecords">用餐明細</div>
-        <div class="records-count tabular" id="recordsCount">0 筆</div>
+    <!-- Section 1: Manual Mode -->
+    <div id="manualSection">
+      <!-- Quick Amounts Grid -->
+      <div class="card quick-actions-card">
+        <div class="quick-header">
+          <span class="quick-title" id="lblQuickTitle">一秒速記（點擊立即扣除）</span>
+          <button type="button" class="btn-text-action" id="btnCustomAmount">➕ 自訂金額</button>
+        </div>
+        <div class="quick-buttons-row" id="quickButtonsContainer">
+          <!-- Dynamically populated -->
+        </div>
       </div>
-      <div id="recordsContainer">
-        <!-- Records or State will be injected here -->
+
+      <!-- Manual Records List Card -->
+      <div class="card">
+        <div class="records-header">
+          <div class="records-title" id="lblManualRecords">今日手動記帳明細</div>
+          <div class="records-count tabular" id="manualCount">0 筆</div>
+        </div>
+        <div id="manualRecordsContainer">
+          <!-- Manual records list will be injected here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Cloud Sync Mode (Original) -->
+    <div id="cloudSection" style="display: none;">
+      <div class="card">
+        <div class="records-header">
+          <div class="records-title" id="lblRecords">雲端用餐明細</div>
+          <div class="records-count tabular" id="recordsCount">0 筆</div>
+        </div>
+        <div id="recordsContainer">
+          <!-- Cloud records or State will be injected here -->
+        </div>
       </div>
     </div>
   </div>
@@ -1192,6 +1400,10 @@
           <input type="text" id="cfgEmployeeName" placeholder="刷餐自動抓取或手動填寫">
         </div>
         <div class="form-group">
+          <label for="cfgQuickAmounts" id="lblCfgQuickAmounts">常用快捷扣款金額（以逗號分隔）</label>
+          <input type="text" id="cfgQuickAmounts" class="tabular" placeholder="例如：65, 75, 80, 90, 100">
+        </div>
+        <div class="form-group">
           <label for="cfgBudget" id="lblDailyBudget">每日預算</label>
           <input type="number" id="cfgBudget" class="tabular" step="1" min="0">
         </div>
@@ -1206,7 +1418,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.3.6</span>
+            <span class="version-tag tabular" id="curVerTag">v1.4.0</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1264,12 +1476,29 @@
     </div>
   </div>
 
+  <!-- Custom Amount Modal -->
+  <div class="modal-backdrop" id="customAmountModal">
+    <div class="modal-sheet" style="max-width: 320px;">
+      <div class="modal-header">
+        <div class="modal-title" id="titleCustomAmount">自訂扣款金額</div>
+        <button type="button" class="modal-close-btn" id="btnCloseCustomAmount">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="inputCustomAmount" id="lblCustomAmount">扣款金額（元）</label>
+          <input type="number" id="inputCustomAmount" class="tabular" inputmode="numeric" placeholder="例如：85" style="font-size: 1.4rem; height: 50px; text-align: center; font-weight: 700;">
+        </div>
+        <button type="button" class="btn-modal-action" id="btnConfirmCustomAmount">確認扣款</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast">已複製網址到剪貼簿！</div>
 
   <script>
     // App Version
-    const APP_VERSION = "1.3.6";
+    const APP_VERSION = "1.4.0";
 
     // i18n Dictionary
     const i18n = {
@@ -1286,6 +1515,23 @@
         empSnPlaceholder: "例如：1234567",
         lblEmpName: "員工姓名（選填）",
         empNamePlaceholder: "刷餐自動抓取或手動填寫",
+        lblCfgQuickAmounts: "常用快捷扣款金額（以逗號分隔）",
+        cfgQuickAmountsPlaceholder: "例如：65, 75, 80, 90, 100",
+        tabManual: "✍️ 手動記帳",
+        tabCloud: "☁️ 雲端查詢",
+        lblQuickTitle: "一秒速記（點擊立即扣除）",
+        btnCustomAmount: "➕ 自訂金額",
+        lblManualRecords: "手動記帳明細",
+        titleCustomAmount: "自訂扣款金額",
+        lblCustomAmount: "扣款金額（元）",
+        confirmDeduct: "確認扣款",
+        pleaseEnterAmount: "請輸入有效的扣款金額",
+        manualStatus: (n) => `✍️ 手動記帳 · 今日已扣 ${n} 筆`,
+        manualStatusZero: "✍️ 手動記帳 · 今日尚未扣款",
+        noManualRecords: "今日尚無手動扣款紀錄，點擊上方快捷金額即可一秒扣款",
+        deleteConfirm: "確定要刪除這筆扣款紀錄？",
+        deductedToast: (amt, remain) => `已扣除 ${amt} 元（剩餘 ${remain} 元）`,
+        cloudMealRecords: "雲端用餐明細",
         dailyBudget: "每日預算",
         discount: "折扣",
         save: "儲存設定",
@@ -1339,6 +1585,23 @@
         empSnPlaceholder: "e.g. 1234567",
         lblEmpName: "Employee Name (optional)",
         empNamePlaceholder: "Auto-detected or enter manually",
+        lblCfgQuickAmounts: "Quick amount presets (comma separated)",
+        cfgQuickAmountsPlaceholder: "e.g. 65, 75, 80, 90, 100",
+        tabManual: "✍️ Manual",
+        tabCloud: "☁️ Cloud Sync",
+        lblQuickTitle: "Quick deduction (1-tap)",
+        btnCustomAmount: "➕ Custom",
+        lblManualRecords: "Manual Records",
+        titleCustomAmount: "Custom Deduction",
+        lblCustomAmount: "Amount (NT$)",
+        confirmDeduct: "Confirm",
+        pleaseEnterAmount: "Please enter a valid amount",
+        manualStatus: (n) => `✍️ Manual · ${n} deduction(s)`,
+        manualStatusZero: "✍️ Manual · No deductions today",
+        noManualRecords: "No manual records on this day. Tap amounts above to deduct in 1-sec.",
+        deleteConfirm: "Delete this deduction record?",
+        deductedToast: (amt, remain) => `Deducted ${amt} NT$ (Remaining: ${remain})`,
+        cloudMealRecords: "Cloud Meal Records",
         dailyBudget: "Daily budget",
         discount: "Discount",
         save: "Save",
@@ -1386,12 +1649,209 @@
       employee_sn: "",
       employee_name: "",
       budget: 300,
-      discount: 0.85
+      discount: 0.85,
+      quick_amounts: [65, 75, 80, 90, 100],
+      active_mode: "manual"
     };
 
     let settings = { ...defaultSettings };
     let currentLang = 'zh'; // Always default to Traditional Chinese
     let selectedDate = '';
+    // Manual Records Storage Manager (Key: 'eatwell_manual_records')
+    function getStoredManualRecords() {
+      try {
+        const stored = localStorage.getItem('eatwell_manual_records');
+        return stored ? JSON.parse(stored) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStoredManualRecords(allData) {
+      try {
+        localStorage.setItem('eatwell_manual_records', JSON.stringify(allData));
+      } catch (e) {}
+    }
+
+    function getManualRecordsForDate(dateStr) {
+      const allData = getStoredManualRecords();
+      return Array.isArray(allData[dateStr]) ? allData[dateStr] : [];
+    }
+
+    function addManualRecord(dateStr, amount, note = "") {
+      const allData = getStoredManualRecords();
+      if (!Array.isArray(allData[dateStr])) {
+        allData[dateStr] = [];
+      }
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const newRec = {
+        id: Date.now(),
+        amount: Number(amount),
+        time: timeStr,
+        note: note || (currentLang === 'zh' ? '速記扣款' : 'Quick entry')
+      };
+      allData[dateStr].push(newRec);
+      saveStoredManualRecords(allData);
+
+      // Re-render
+      renderManualView();
+
+      // Show Toast
+      const t = i18n[currentLang];
+      const manualRecords = getManualRecordsForDate(dateStr);
+      let totalSpent = 0;
+      manualRecords.forEach(r => { totalSpent += (Number(r.amount) || 0); });
+      const remain = settings.budget - totalSpent;
+      showToast(t.deductedToast(amount, remain));
+    }
+
+    function deleteManualRecord(dateStr, recordId) {
+      const t = i18n[currentLang];
+      if (!confirm(t.deleteConfirm)) return;
+      const allData = getStoredManualRecords();
+      if (Array.isArray(allData[dateStr])) {
+        allData[dateStr] = allData[dateStr].filter(r => r.id !== recordId);
+        saveStoredManualRecords(allData);
+        renderManualView();
+      }
+    }
+
+    // Render Quick Action Buttons & Manual Records
+    function renderManualView() {
+      const t = i18n[currentLang];
+      const quickContainer = document.getElementById('quickButtonsContainer');
+      const recordsContainer = document.getElementById('manualRecordsContainer');
+      const countEl = document.getElementById('manualCount');
+
+      // 1. Render Quick Buttons
+      if (quickContainer) {
+        quickContainer.innerHTML = '';
+        const presets = (Array.isArray(settings.quick_amounts) && settings.quick_amounts.length > 0)
+          ? settings.quick_amounts
+          : [65, 75, 80, 90, 100];
+
+        presets.forEach(amt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-quick-amount';
+          btn.textContent = `-${amt}`;
+          btn.title = `扣除 ${amt} 元`;
+          btn.addEventListener('click', () => {
+            addManualRecord(selectedDate, amt);
+          });
+          quickContainer.appendChild(btn);
+        });
+      }
+
+      // 2. Fetch Manual Records for selectedDate
+      const records = getManualRecordsForDate(selectedDate);
+
+      // Sort by time ascending
+      records.sort((a, b) => (a.id || 0) - (b.id || 0));
+
+      let totalSpent = 0;
+      records.forEach(r => { totalSpent += (Number(r.amount) || 0); });
+
+      // Render stats in hero card
+      renderStats(totalSpent, true, records.length);
+      if (countEl) countEl.textContent = t.itemsCount(records.length);
+
+      // Update status pill for manual mode
+      const statusPill = document.getElementById('sourceStatusPill');
+      if (statusPill) {
+        statusPill.className = 'status-pill online';
+        statusPill.textContent = records.length > 0 ? t.manualStatus(records.length) : t.manualStatusZero;
+      }
+
+      // 3. Render Records List
+      if (!recordsContainer) return;
+
+      if (records.length === 0) {
+        recordsContainer.innerHTML = `
+          <div class="state-box" style="padding: 24px 16px;">
+            <div style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; max-width: 320px; margin: 0 auto;">
+              ${t.noManualRecords}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'records-list';
+
+      records.forEach(r => {
+        const item = document.createElement('div');
+        item.className = 'manual-record-item';
+
+        const left = document.createElement('div');
+        left.className = 'manual-record-left';
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'manual-record-time tabular';
+        timeSpan.textContent = r.time || '--:--';
+
+        const noteSpan = document.createElement('span');
+        noteSpan.className = 'manual-record-note';
+        noteSpan.textContent = r.note || (currentLang === 'zh' ? '速記扣款' : 'Entry');
+
+        left.appendChild(timeSpan);
+        left.appendChild(noteSpan);
+
+        const right = document.createElement('div');
+        right.className = 'manual-record-right';
+
+        const amtSpan = document.createElement('span');
+        amtSpan.className = 'manual-record-amount tabular';
+        amtSpan.textContent = `-${r.amount} ${t.unit}`;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete-manual';
+        delBtn.innerHTML = '✕';
+        delBtn.title = '刪除';
+        delBtn.addEventListener('click', () => {
+          deleteManualRecord(selectedDate, r.id);
+        });
+
+        right.appendChild(amtSpan);
+        right.appendChild(delBtn);
+
+        item.appendChild(left);
+        item.appendChild(right);
+        list.appendChild(item);
+      });
+
+      recordsContainer.innerHTML = '';
+      recordsContainer.appendChild(list);
+    }
+
+    // Set Active Mode (Manual vs Cloud)
+    function setAppMode(mode) {
+      settings.active_mode = mode;
+      try {
+        localStorage.setItem('eatwell_settings', JSON.stringify(settings));
+      } catch (e) {}
+
+      const btnManual = document.getElementById('btnModeManual');
+      const btnCloud = document.getElementById('btnModeCloud');
+      const manualSec = document.getElementById('manualSection');
+      const cloudSec = document.getElementById('cloudSection');
+
+      if (btnManual) btnManual.classList.toggle('active', mode === 'manual');
+      if (btnCloud) btnCloud.classList.toggle('active', mode === 'cloud');
+
+      if (manualSec) manualSec.style.display = mode === 'manual' ? 'block' : 'none';
+      if (cloudSec) cloudSec.style.display = mode === 'cloud' ? 'block' : 'none';
+
+      if (mode === 'manual') {
+        renderManualView();
+      } else {
+        fetchDiningRecords();
+      }
+    }
+
 
     // Calculate Micron Budget Day Date String (04:00 AM turnover)
     function getBudgetTodayDateString() {
@@ -1433,6 +1893,12 @@
       document.getElementById('cfgEmployeeSn').value = settings.employee_sn;
       const nameField = document.getElementById('cfgEmployeeName');
       if (nameField) nameField.value = settings.employee_name || "";
+      const quickField = document.getElementById('cfgQuickAmounts');
+      const quickPresets = (Array.isArray(settings.quick_amounts) && settings.quick_amounts.length > 0)
+        ? settings.quick_amounts
+        : defaultSettings.quick_amounts;
+      settings.quick_amounts = quickPresets;
+      if (quickField) quickField.value = quickPresets.join(', ');
       document.getElementById('cfgBudget').value = settings.budget;
       document.getElementById('cfgDiscount').value = settings.discount;
 
@@ -1482,6 +1948,12 @@
       settings.budget = isNaN(bg) ? 300 : bg;
       settings.discount = (isNaN(dc) || dc <= 0) ? 0.85 : dc;
 
+      const quickField = document.getElementById('cfgQuickAmounts');
+      if (quickField && quickField.value) {
+        const parsedAmts = quickField.value.split(/[,，\s]+/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+        settings.quick_amounts = parsedAmts.length > 0 ? parsedAmts : [65, 75, 80, 90, 100];
+      }
+
       localStorage.setItem('eatwell_settings', JSON.stringify(settings));
       updateUserNameDisplay();
 
@@ -1494,7 +1966,11 @@
         closeModal('settingsModal');
       }, 700);
 
-      fetchDiningRecords();
+      if (settings.active_mode === 'manual') {
+        renderManualView();
+      } else {
+        fetchDiningRecords();
+      }
     }
 
     function updateTexts() {
@@ -1514,6 +1990,31 @@
       const cfgEmpName = document.getElementById('cfgEmployeeName');
       if (lblEmpName) lblEmpName.textContent = t.lblEmpName;
       if (cfgEmpName) cfgEmpName.placeholder = t.empNamePlaceholder;
+
+      const btnModeManual = document.getElementById('btnModeManual');
+      const btnModeCloud = document.getElementById('btnModeCloud');
+      if (btnModeManual) btnModeManual.textContent = t.tabManual;
+      if (btnModeCloud) btnModeCloud.textContent = t.tabCloud;
+
+      const lblQuickTitle = document.getElementById('lblQuickTitle');
+      if (lblQuickTitle) lblQuickTitle.textContent = t.lblQuickTitle;
+      const btnCustomAmount = document.getElementById('btnCustomAmount');
+      if (btnCustomAmount) btnCustomAmount.textContent = t.btnCustomAmount;
+      const lblManualRecords = document.getElementById('lblManualRecords');
+      if (lblManualRecords) lblManualRecords.textContent = t.lblManualRecords;
+
+      const titleCustomAmount = document.getElementById('titleCustomAmount');
+      if (titleCustomAmount) titleCustomAmount.textContent = t.titleCustomAmount;
+      const lblCustomAmount = document.getElementById('lblCustomAmount');
+      if (lblCustomAmount) lblCustomAmount.textContent = t.lblCustomAmount;
+      const btnConfirmCustomAmount = document.getElementById('btnConfirmCustomAmount');
+      if (btnConfirmCustomAmount) btnConfirmCustomAmount.textContent = t.confirmDeduct;
+
+      const lblCfgQuick = document.getElementById('lblCfgQuickAmounts');
+      const cfgQuick = document.getElementById('cfgQuickAmounts');
+      if (lblCfgQuick) lblCfgQuick.textContent = t.lblCfgQuickAmounts;
+      if (cfgQuick) cfgQuick.placeholder = t.cfgQuickAmountsPlaceholder;
+
       document.getElementById('lblDailyBudget').textContent = t.dailyBudget;
       document.getElementById('lblDiscount').textContent = t.discount;
       document.getElementById('btnSaveSettings').textContent = t.save;
@@ -1554,7 +2055,11 @@
       selectedDate = `${y}-${m}-${date}`;
       document.getElementById('dateInput').value = selectedDate;
       updateDateDisplay();
-      fetchDiningRecords();
+      if (settings.active_mode === 'manual') {
+        renderManualView();
+      } else {
+        fetchDiningRecords();
+      }
     }
 
     async function fetchDiningRecords() {
@@ -1936,7 +2441,7 @@
       }
 
       // 3. Mark expected version in localStorage so if iOS cold starts stale cache, it auto-heals
-      const targetVer = window._latestRemoteVer || "1.3.6";
+      const targetVer = window._latestRemoteVer || "1.4.0";
       try {
         localStorage.setItem('eatwell_expected_version', targetVer);
       } catch (e) {}
@@ -2091,6 +2596,41 @@
         }
       });
 
+      // Dual-Mode Segmented Buttons
+      document.getElementById('btnModeManual').addEventListener('click', () => setAppMode('manual'));
+      document.getElementById('btnModeCloud').addEventListener('click', () => setAppMode('cloud'));
+
+      // Custom Amount Modal handlers
+      const customModal = document.getElementById('customAmountModal');
+      const customInput = document.getElementById('inputCustomAmount');
+      document.getElementById('btnCustomAmount').addEventListener('click', () => {
+        if (customInput) customInput.value = '';
+        openModal('customAmountModal');
+        setTimeout(() => { if (customInput) customInput.focus(); }, 150);
+      });
+      document.getElementById('btnCloseCustomAmount').addEventListener('click', () => closeModal('customAmountModal'));
+      if (customModal) {
+        customModal.addEventListener('click', (e) => {
+          if (e.target === customModal) closeModal('customAmountModal');
+        });
+      }
+      document.getElementById('btnConfirmCustomAmount').addEventListener('click', () => {
+        const val = parseInt(customInput.value.trim(), 10);
+        if (isNaN(val) || val <= 0) {
+          alert(i18n[currentLang].pleaseEnterAmount);
+          return;
+        }
+        addManualRecord(selectedDate, val);
+        closeModal('customAmountModal');
+      });
+      if (customInput) {
+        customInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            document.getElementById('btnConfirmCustomAmount').click();
+          }
+        });
+      }
+
       // Prev / Next day
       document.getElementById('btnPrevDay').addEventListener('click', () => shiftDate(-1));
       document.getElementById('btnNextDay').addEventListener('click', () => shiftDate(1));
@@ -2100,19 +2640,28 @@
         selectedDate = getBudgetTodayDateString();
         dateInput.value = selectedDate;
         updateDateDisplay();
-        fetchDiningRecords();
+        if (settings.active_mode === 'manual') {
+          renderManualView();
+        } else {
+          fetchDiningRecords();
+        }
       });
 
       // Refresh button (Inside Hero Card)
       document.getElementById('btnRefresh').addEventListener('click', () => {
-        fetchDiningRecords();
+        if (settings.active_mode === 'manual') {
+          renderManualView();
+          checkForAppUpdates(true);
+        } else {
+          fetchDiningRecords();
+        }
       });
 
       // Save settings
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
 
-      // Initial Fetch
-      fetchDiningRecords();
+      // Initial Mode Setup
+      setAppMode(settings.active_mode || 'manual');
     });
   </script>
 </body>
