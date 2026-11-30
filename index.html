@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.4.1">
+  <meta name="app-version" content="1.4.2">
   <title>刷餐小幫手 - Meal Budget Helper</title>
   
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1401,7 +1401,7 @@
         </div>
         <div class="form-group">
           <label for="cfgQuickAmounts" id="lblCfgQuickAmounts">常用快捷扣款金額（以逗號分隔）</label>
-          <input type="text" id="cfgQuickAmounts" class="tabular" placeholder="例如：65, 75, 80, 90, 100">
+          <input type="text" id="cfgQuickAmounts" class="tabular" placeholder="例如：65, 85, 90, 105, 108">
         </div>
         <div class="form-group">
           <label for="cfgBudget" id="lblDailyBudget">每日預算</label>
@@ -1418,7 +1418,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.4.1</span>
+            <span class="version-tag tabular" id="curVerTag">v1.4.2</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1498,7 +1498,7 @@
 
   <script>
     // App Version
-    const APP_VERSION = "1.4.1";
+    const APP_VERSION = "1.4.2";
 
     // i18n Dictionary
     const i18n = {
@@ -1516,7 +1516,7 @@
         lblEmpName: "員工姓名（選填）",
         empNamePlaceholder: "刷餐自動抓取或手動填寫",
         lblCfgQuickAmounts: "常用快捷扣款金額（以逗號分隔）",
-        cfgQuickAmountsPlaceholder: "例如：65, 75, 80, 90, 100",
+        cfgQuickAmountsPlaceholder: "例如：65, 85, 90, 105, 108",
         tabManual: "✍️ 手動記帳",
         tabCloud: "☁️ 雲端查詢",
         lblQuickTitle: "一秒速記（點擊立即扣除）",
@@ -1586,7 +1586,7 @@
         lblEmpName: "Employee Name (optional)",
         empNamePlaceholder: "Auto-detected or enter manually",
         lblCfgQuickAmounts: "Quick amount presets (comma separated)",
-        cfgQuickAmountsPlaceholder: "e.g. 65, 75, 80, 90, 100",
+        cfgQuickAmountsPlaceholder: "e.g. 65, 85, 90, 105, 108",
         tabManual: "✍️ Manual",
         tabCloud: "☁️ Cloud Sync",
         lblQuickTitle: "Quick deduction (1-tap)",
@@ -1650,7 +1650,7 @@
       employee_name: "",
       budget: 300,
       discount: 0.85,
-      quick_amounts: [65, 75, 80, 90, 100],
+      quick_amounts: [65, 85, 90, 105, 108],
       active_mode: "manual"
     };
 
@@ -1728,7 +1728,7 @@
         quickContainer.innerHTML = '';
         const presets = (Array.isArray(settings.quick_amounts) && settings.quick_amounts.length > 0)
           ? settings.quick_amounts
-          : [65, 75, 80, 90, 100];
+          : [65, 85, 90, 105, 108];
 
         presets.forEach(amt => {
           const btn = document.createElement('button');
@@ -1893,9 +1893,12 @@
       const nameField = document.getElementById('cfgEmployeeName');
       if (nameField) nameField.value = settings.employee_name || "";
       const quickField = document.getElementById('cfgQuickAmounts');
-      const quickPresets = (Array.isArray(settings.quick_amounts) && settings.quick_amounts.length > 0)
+      let quickPresets = (Array.isArray(settings.quick_amounts) && settings.quick_amounts.length > 0)
         ? settings.quick_amounts
         : defaultSettings.quick_amounts;
+      if (quickPresets.join(',') === '65,75,80,90,100') {
+        quickPresets = [65, 85, 90, 105, 108];
+      }
       settings.quick_amounts = quickPresets;
       if (quickField) quickField.value = quickPresets.join(', ');
       document.getElementById('cfgBudget').value = settings.budget;
@@ -1950,7 +1953,7 @@
       const quickField = document.getElementById('cfgQuickAmounts');
       if (quickField && quickField.value) {
         const parsedAmts = quickField.value.split(/[,，\s]+/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
-        settings.quick_amounts = parsedAmts.length > 0 ? parsedAmts : [65, 75, 80, 90, 100];
+        settings.quick_amounts = parsedAmts.length > 0 ? parsedAmts : [65, 85, 90, 105, 108];
       }
 
       localStorage.setItem('eatwell_settings', JSON.stringify(settings));
@@ -2448,7 +2451,7 @@
       }
 
       // 3. Mark expected version in localStorage so if iOS cold starts stale cache, it auto-heals
-      const targetVer = window._latestRemoteVer || "1.4.1";
+      const targetVer = window._latestRemoteVer || "1.4.2";
       try {
         localStorage.setItem('eatwell_expected_version', targetVer);
       } catch (e) {}
