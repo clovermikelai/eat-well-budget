@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.4.0">
+  <meta name="app-version" content="1.4.1">
   <title>刷餐小幫手 - Meal Budget Helper</title>
   
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1418,7 +1418,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.4.0</span>
+            <span class="version-tag tabular" id="curVerTag">v1.4.1</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1498,7 +1498,7 @@
 
   <script>
     // App Version
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.4.1";
 
     // i18n Dictionary
     const i18n = {
@@ -1707,13 +1707,12 @@
     }
 
     function deleteManualRecord(dateStr, recordId) {
-      const t = i18n[currentLang];
-      if (!confirm(t.deleteConfirm)) return;
       const allData = getStoredManualRecords();
       if (Array.isArray(allData[dateStr])) {
         allData[dateStr] = allData[dateStr].filter(r => r.id !== recordId);
         saveStoredManualRecords(allData);
         renderManualView();
+        showToast(currentLang === 'zh' ? '已刪除扣款紀錄' : 'Record deleted');
       }
     }
 
@@ -2186,12 +2185,17 @@
 
       // Update source status pill
       if (statusPill) {
-        if (count > 0) {
+        if (settings.active_mode === 'manual') {
           statusPill.className = 'status-pill online';
-          statusPill.textContent = t.sourceOnline(count);
+          statusPill.textContent = count > 0 ? t.manualStatus(count) : t.manualStatusZero;
         } else {
-          statusPill.className = 'status-pill warning';
-          statusPill.textContent = t.sourceZeroRecords;
+          if (count > 0) {
+            statusPill.className = 'status-pill online';
+            statusPill.textContent = t.sourceOnline(count);
+          } else {
+            statusPill.className = 'status-pill warning';
+            statusPill.textContent = t.sourceZeroRecords;
+          }
         }
       }
 
@@ -2219,8 +2223,11 @@
         while (S > 0 && charge(S) > remain) S--;
 
         const isBudgetToday = (selectedDate === getBudgetTodayDateString());
+        const isManual = (settings.active_mode === 'manual');
         if (totalSpent === 0) {
-          if (isBudgetToday) {
+          if (isManual) {
+            valDiscountLine.innerHTML = t.beforeDiscount(S, divShow);
+          } else if (isBudgetToday) {
             valDiscountLine.innerHTML = t.beforeDiscount(S, divShow) + `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">${t.zeroTodayNotice}</div>`;
           } else {
             valDiscountLine.innerHTML = `<span style="color:var(--text-muted);">${t.zeroPastNotice}</span>`;
@@ -2441,7 +2448,7 @@
       }
 
       // 3. Mark expected version in localStorage so if iOS cold starts stale cache, it auto-heals
-      const targetVer = window._latestRemoteVer || "1.4.0";
+      const targetVer = window._latestRemoteVer || "1.4.1";
       try {
         localStorage.setItem('eatwell_expected_version', targetVer);
       } catch (e) {}
