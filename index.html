@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-  <meta name="app-version" content="1.4.2">
+  <meta name="app-version" content="1.4.3">
   <title>刷餐小幫手 - Meal Budget Helper</title>
   
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1137,6 +1137,65 @@
       border-radius: 10px;
     }
 
+
+    /* Add to Home Screen Onboarding Banner */
+    .banner-install {
+      background: linear-gradient(135deg, rgba(31, 122, 224, 0.12), rgba(37, 99, 235, 0.06));
+      border: 1px solid rgba(31, 122, 224, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      position: relative;
+    }
+
+    .banner-install-icon {
+      font-size: 1.35rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .banner-install-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-install-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .banner-install-desc {
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.45;
+      opacity: 0.92;
+    }
+
+    .btn-install-dismiss {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: -2px;
+    }
+
+    .btn-install-dismiss:active {
+      background: var(--card-sub);
+      color: var(--text);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1173,6 +1232,18 @@
         <span id="txtUpdateAvailable">發現新版本程式！</span>
       </div>
       <button type="button" class="btn-update-now" id="btnApplyUpdate">立即更新</button>
+    </div>
+
+    <!-- Add to Home Screen Onboarding Banner -->
+    <div class="banner-install" id="installBanner" style="display: none;">
+      <div class="banner-install-icon">📱</div>
+      <div class="banner-install-content">
+        <div class="banner-install-title" id="txtInstallTitle">建議加入手機主畫面</div>
+        <div class="banner-install-desc" id="txtInstallDesc">
+          點擊下方「分享」按鈕 ➔ 選擇「加入主畫面」，享有全螢幕 App 體驗，並確保手動記帳紀錄永久保存在手機中！
+        </div>
+      </div>
+      <button type="button" class="btn-install-dismiss" id="btnDismissInstall" aria-label="Dismiss">✕</button>
     </div>
 
     <!-- Header -->
@@ -1418,7 +1489,7 @@
         <div class="version-section">
           <div class="version-info-row">
             <span id="lblAppVer">程式版本</span>
-            <span class="version-tag tabular" id="curVerTag">v1.4.2</span>
+            <span class="version-tag tabular" id="curVerTag">v1.4.3</span>
           </div>
           <div class="version-actions-row">
             <button type="button" class="btn-ver-action" id="btnCheckUpdate">
@@ -1498,7 +1569,7 @@
 
   <script>
     // App Version
-    const APP_VERSION = "1.4.2";
+    const APP_VERSION = "1.4.3";
 
     // i18n Dictionary
     const i18n = {
@@ -1557,6 +1628,9 @@
         zeroPastNotice: "該日查無紀錄 (若該日有刷餐表示來源未連線)",
         zeroRecordsTitle: "查無用餐紀錄 (0 筆)",
         zeroRecordsDetail: "若您今日尚未用餐，這是正常狀態；若您確定已刷餐，表示美光食堂雲端系統（dudoo）目前處於離線或尚未同步狀態，請稍候再點擊右上角 🔄 重新整理。",
+        installBannerTitle: "💡 建議加入手機主畫面",
+        installBannerDescIOS: "點擊下方「分享」按鈕 ➔ 選擇「加入主畫面」，即可享有全螢幕 App 體驗，並確保手動記帳與工號永久保存在手機中！",
+        installBannerDescOther: "點擊選單（⋮） ➔ 選擇「加到主畫面」或「安裝應用程式」，可享有全螢幕 App 體驗，並確保手動記帳紀錄永久保存！",
         shareTitle: "分享刷餐小幫手",
         copyLink: "複製網址",
         copied: "已複製網址到剪貼簿！",
@@ -1627,6 +1701,9 @@
         zeroPastNotice: "No records found (Source may be offline)",
         zeroRecordsTitle: "No Dining Records (0 items)",
         zeroRecordsDetail: "If you have not dined yet today, full budget remains. If you have already dined, the cloud POS system is currently offline or unsynced.",
+        installBannerTitle: "💡 Tip: Add to Home Screen",
+        installBannerDescIOS: "Tap the Share button below ➔ choose 'Add to Home Screen' to enjoy a fullscreen App experience and keep your records permanently stored!",
+        installBannerDescOther: "Tap menu (⋮) ➔ select 'Add to Home Screen' or 'Install App' to enjoy fullscreen experience and permanent local storage!",
         shareTitle: "Share Meal Budget Helper",
         copyLink: "Copy Link",
         copied: "URL copied to clipboard!",
@@ -2034,9 +2111,40 @@
       document.getElementById('txtUpdateAvailable').textContent = t.updateAvailable;
       document.getElementById('btnApplyUpdate').textContent = t.updateNow;
 
+      // Update Install Banner texts
+      const titleEl = document.getElementById('txtInstallTitle');
+      const descEl = document.getElementById('txtInstallDesc');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (titleEl) titleEl.textContent = t.installBannerTitle;
+      if (descEl) descEl.textContent = isIOS ? t.installBannerDescIOS : t.installBannerDescOther;
+
       // Update Line share URL
       const cleanUrl = getCleanShareUrl();
       document.getElementById('btnLineShare').href = `https://line.me/R/msg/text/?${encodeURIComponent(t.shareText + '\n' + cleanUrl)}`;
+    }
+
+
+    function checkPwaInstallBanner() {
+      // 1. If running standalone (already added to home screen), NEVER show
+      const isStandalone = (window.navigator.standalone === true) || 
+                           (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (isStandalone) return;
+
+      // 2. If user already dismissed it before, do not show
+      if (localStorage.getItem('eatwell_pwa_banner_dismissed') === 'true') return;
+
+      // 3. Adapt description text to platform (iOS Safari vs Android Chrome / others)
+      const banner = document.getElementById('installBanner');
+      const titleEl = document.getElementById('txtInstallTitle');
+      const descEl = document.getElementById('txtInstallDesc');
+      if (!banner || !descEl) return;
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const t = i18n[currentLang];
+      if (titleEl) titleEl.textContent = t.installBannerTitle;
+      descEl.textContent = isIOS ? t.installBannerDescIOS : t.installBannerDescOther;
+
+      banner.style.display = 'flex';
     }
 
     // Update Centered Date Display text
@@ -2451,7 +2559,7 @@
       }
 
       // 3. Mark expected version in localStorage so if iOS cold starts stale cache, it auto-heals
-      const targetVer = window._latestRemoteVer || "1.4.2";
+      const targetVer = window._latestRemoteVer || "1.4.3";
       try {
         localStorage.setItem('eatwell_expected_version', targetVer);
       } catch (e) {}
@@ -2669,6 +2777,17 @@
 
       // Save settings
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+
+      // Dismiss Install Banner
+      document.getElementById('btnDismissInstall').addEventListener('click', () => {
+        document.getElementById('installBanner').style.display = 'none';
+        try {
+          localStorage.setItem('eatwell_pwa_banner_dismissed', 'true');
+        } catch (e) {}
+      });
+
+      // Check Install Banner on load
+      checkPwaInstallBanner();
 
       // Initial Mode Setup
       setAppMode(settings.active_mode || 'manual');
